@@ -1,7 +1,7 @@
 // A local-only contract target: no Hono routes, response adapters, or Cloudflare glue.
 import { betterAuth } from 'better-auth';
 import { memoryAdapter } from 'better-auth/adapters/memory';
-import { bearer, emailOTP } from 'better-auth/plugins';
+import { bearer, emailOTP, username } from 'better-auth/plugins';
 
 const port = Number(process.env.BETTER_AUTH_UPSTREAM_PORT ?? 8798);
 const baseURL = `http://127.0.0.1:${port}`;
@@ -19,6 +19,7 @@ const auth = betterAuth({
   },
   plugins: [
     bearer(),
+    username(),
     emailOTP({
       async sendVerificationOTP({ email, otp, type }) {
         if (type === 'sign-in') signInCodes.set(email, otp);

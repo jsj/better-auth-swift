@@ -1,5 +1,6 @@
 import BetterAuth
 import BetterAuthEmailPassword
+import BetterAuthUsername
 import Foundation
 import Testing
 
@@ -17,7 +18,26 @@ struct UpstreamBetterAuthContractTests {
                                                      autoRefreshToken: false,
                                                      requestOrigin: baseURL.absoluteString),
                                 sessionStore: store, transport: transport,
-                                modules: [BetterAuthEmailPasswordModule()])
+                                modules: [BetterAuthEmailPasswordModule(), BetterAuthUsernameModule()])
+    }
+
+    @Test(.enabled(if: upstreamURL != nil))
+    func usernameSignInMaterializesUpstreamToken() async throws {
+        let client = try makeClient(baseURL: #require(upstreamURL), store: InMemorySessionStore())
+        let username = "user" + UUID().uuidString.prefix(8).lowercased()
+        let password = "ContractPassword123!"
+        let payload = ["username": username, "email": "\(username)@example.com",
+                       "password": password, "name": "Username User"]
+        struct Signup: Decodable { let user: BetterAuthSession.User }
+        let signup: Signup = try await client.requests.sendJSON(path: "/api/auth/sign-up/email",
+                                                                body: payload, requiresAuthentication: false)
+        let session = try await client.requireUsername().signIn(.init(username: username, password: password))
+        #expect(session.user.id == signup.user.id)
+        #expect(session.session.expiresAt != nil)
+        #expect(try await client.auth.fetchCurrentSession().user.id == signup.user.id)
+        try await client.auth.signOut()
+        #expect(await client.auth.currentSession() == nil)
+        await client.auth.shutdown()
     }
 
     @Test(.enabled(if: upstreamURL != nil))

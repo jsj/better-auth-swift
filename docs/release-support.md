@@ -74,7 +74,7 @@ Before tagging a release:
    Scripts/run_upstream_contracts.sh
    ```
 
-   This command tests Better Auth 1.7.32 through an unmodified handler with the bearer and email OTP plugins.
+   This command tests Better Auth 1.7.32 through an unmodified handler with the bearer, username, and email OTP plugins.
 
    The [weekly compatibility workflow](../.github/workflows/upstream.yml) runs the same Swift tests
    against the latest stable Better Auth package every Monday at 09:17 UTC or on manual dispatch.

@@ -82,8 +82,8 @@ For bearer-token mobile clients, the default session refresh contract is:
 ## Tested server version
 
 The example workers and upstream contract suite use Better Auth 1.7.32.
-The upstream suite uses an unmodified handler with the bearer and email OTP plugins.
-It covers email signup, repeat email OTP sign-in, password sign-in, session refresh, reauthentication, password reset, and revoked-session cleanup.
+The upstream suite uses an unmodified handler with the bearer, username, and email OTP plugins.
+It covers email signup, username sign-in, repeat email OTP sign-in, password sign-in, session refresh, reauthentication, password reset, and revoked-session cleanup.
 
 For [Better Auth 1.7.32](https://github.com/better-auth/better-auth/releases/tag/v1.7.32),
 use `client.auth.requestEmailOTP` with `.signIn` followed by `client.auth.signInWithEmailOTP`.

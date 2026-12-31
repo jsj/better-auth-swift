@@ -119,14 +119,15 @@ public struct BetterAuthRequestClient: BetterAuthRequestPerforming, Sendable {
         var mergedHeaders = headers
         mergedHeaders["Content-Type"] = mergedHeaders["Content-Type"] ?? "application/json"
 
-        return try await sendJSON(path: path,
-                                  method: method,
-                                  headers: mergedHeaders,
-                                  body: encoder.encode(body),
-                                  requiresAuthentication: requiresAuthentication,
-                                  retryOnUnauthorized: retryOnUnauthorized,
-                                  allowsTransientRetry: allowsTransientRetry,
-                                  decoder: decoder)
+        // Use the request overload so encoded Data cannot select the Encodable overload again.
+        let request = BetterAuthDataRequest(path: path,
+                                            method: method,
+                                            headers: mergedHeaders,
+                                            body: try encoder.encode(body),
+                                            requiresAuthentication: requiresAuthentication,
+                                            retryOnUnauthorized: retryOnUnauthorized,
+                                            allowsTransientRetry: allowsTransientRetry)
+        return try await sendJSON(request, decoder: decoder)
     }
 
     /// Sends a request with an optional body. Validates the status code and discards the response body.

@@ -6,6 +6,23 @@ import Testing
 
 struct EmailOtpAndRequestClientTests {
     @Test
+    func requestClientSendsEncodableJSONBodyOnce() async throws {
+        let transport = MockTransport { request in
+            #expect(request.httpMethod == "POST")
+            #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
+            let body = try #require(request.httpBody)
+            #expect(try JSONDecoder().decode([String: String].self, from: body) == ["name": "Example"])
+            return response(for: request, statusCode: 200, data: Data(#"{"ok":true}"#.utf8))
+        }
+        let client = BetterAuthClient(configuration: .init(baseURL: try #require(URL(string: "https://example.com"))),
+                                      sessionStore: InMemorySessionStore(), transport: transport)
+        let result: [String: Bool] = try await client.requests.sendJSON(path: "/example",
+                                                                        body: ["name": "Example"],
+                                                                        requiresAuthentication: false)
+        #expect(result["ok"] == true)
+    }
+
+    @Test
     func requestClientEncodesDatesAsISO8601() async throws {
         struct DatePayload: Encodable {
             let issuedAt: Date

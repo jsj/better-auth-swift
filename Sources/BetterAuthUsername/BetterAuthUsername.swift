@@ -34,12 +34,12 @@ public struct BetterAuthUsernameClient: BetterAuthFeatureClient, Sendable {
 
     public func signIn(_ payload: UsernameSignInRequest) async throws -> BetterAuthSession {
         try await throttle.checkAuthOperation("username.sign-in")
-        let session: BetterAuthSession = try await requests.sendJSON(path: endpoints.signInPath,
-                                                                     body: payload,
-                                                                     requiresAuthentication: false,
-                                                                     retryOnUnauthorized: false,
-                                                                     allowsTransientRetry: false)
-        return try await outcomes.applySessionOutcome(.signedIn(session))
+        let response: UsernameSignInResponse = try await requests.sendJSON(path: endpoints.signInPath,
+                                                                           body: payload,
+                                                                           requiresAuthentication: false,
+                                                                           retryOnUnauthorized: false,
+                                                                           allowsTransientRetry: false)
+        return try await outcomes.applySessionOutcome(response.outcome)
     }
 }
 

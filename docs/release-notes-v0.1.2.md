@@ -1,5 +1,9 @@
 # v0.1.2
 
+Username sign-in now accepts the official Better Auth token and user response, fetches the full session, and continues to support backends that return a complete session.
+
+Custom JSON requests with an `Encodable` body now encode once and dispatch to the transport, fixing a recursive call that could stall the request.
+
 Both Cloudflare Workers examples now pin Better Auth, the passkey plugin, and the auth CLI to 1.7.32.
 The v0.1.1 tag shipped the examples with 1.7.7. The intermediate 1.7.14 update was on main only.
 
