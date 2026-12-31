@@ -2,6 +2,7 @@
 
 ## Release notes
 
+- [v0.1.2 draft](./release-notes-v0.1.2.md)
 - [v0.1.1 preparation](./release-notes-v0.1.1.md)
 
 ## Versioning
@@ -73,7 +74,11 @@ Before tagging a release:
    Scripts/run_upstream_contracts.sh
    ```
 
-   This command tests Better Auth 1.7.14 through an unmodified handler with the bearer plugin.
+   This command tests Better Auth 1.7.32 through an unmodified handler with the bearer and email OTP plugins.
+
+   The [weekly compatibility workflow](../.github/workflows/upstream.yml) runs the same Swift tests
+   against the latest stable Better Auth package every Monday at 09:17 UTC or on manual dispatch.
+   It installs the handler separately and leaves both worker lockfiles unchanged.
 
    The local fixture command starts the Cloudflare Workers example with a new local D1 database.
    It creates a contract user through the fixture capture endpoint.

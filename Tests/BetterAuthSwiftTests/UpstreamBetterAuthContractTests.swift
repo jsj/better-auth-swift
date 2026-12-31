@@ -7,21 +7,50 @@ private let upstreamURL = ProcessInfo.processInfo.environment["BETTER_AUTH_UPSTR
     .flatMap(URL.init(string:))
 
 struct UpstreamBetterAuthContractTests {
-    @Test(.enabled(if: upstreamURL != nil))
-    func emailLifecycleAndPasswordResetAgainstUnmodifiedHandler() async throws {
-        let baseURL = try #require(upstreamURL)
+    private func makeClient(baseURL: URL, store: InMemorySessionStore) -> BetterAuthClient {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpCookieStorage = nil
         configuration.httpShouldSetCookies = false
         configuration.httpCookieAcceptPolicy = .never
         let transport = URLSessionTransport(session: URLSession(configuration: configuration))
+        return BetterAuthClient(configuration: .init(baseURL: baseURL, storage: .init(key: "upstream"),
+                                                     autoRefreshToken: false,
+                                                     requestOrigin: baseURL.absoluteString),
+                                sessionStore: store, transport: transport,
+                                modules: [BetterAuthEmailPasswordModule()])
+    }
+
+    @Test(.enabled(if: upstreamURL != nil))
+    func emailOTPSignsInAlreadyVerifiedUser() async throws {
+        let client = try makeClient(baseURL: #require(upstreamURL), store: InMemorySessionStore())
+        let email = "otp-\(UUID().uuidString.lowercased())@example.com"
+        struct Capture: Decodable { let otp: String }
+
+        func signIn() async throws -> BetterAuthSession {
+            let sent = try await client.auth.requestEmailOTP(.init(email: email, type: .signIn))
+            #expect(sent)
+            let capture: Capture = try await client.requests.sendJSON(path: "/test/sign-in-code?email=\(email)",
+                                                                      requiresAuthentication: false)
+            return try await client.auth.signInWithEmailOTP(.init(email: email, otp: capture.otp))
+        }
+
+        let first = try await signIn()
+        #expect(first.user.emailVerified == true)
+        try await client.auth.signOut()
+        #expect(await client.auth.currentSession() == nil)
+
+        // Since 1.7.32, verifyEmail cannot sign in an already verified user.
+        let second = try await signIn()
+        #expect(second.user.id == first.user.id)
+        #expect(try await client.auth.fetchCurrentSession().user.id == first.user.id)
+        try await client.auth.signOut()
+        await client.auth.shutdown()
+    }
+
+    @Test(.enabled(if: upstreamURL != nil))
+    func emailLifecycleAndPasswordResetAgainstUnmodifiedHandler() async throws {
         let store = InMemorySessionStore()
-        let client =
-            BetterAuthClient(configuration: .init(baseURL: baseURL, storage: .init(key: "upstream"),
-                                                  autoRefreshToken: false,
-                                                  requestOrigin: baseURL.absoluteString),
-                             sessionStore: store, transport: transport,
-                             modules: [BetterAuthEmailPasswordModule()])
+        let client = try makeClient(baseURL: #require(upstreamURL), store: store)
         let email = "upstream-\(UUID().uuidString.lowercased())@example.com"
         let password = "ContractPassword123!"
         let emails = try client.requireEmailPassword()

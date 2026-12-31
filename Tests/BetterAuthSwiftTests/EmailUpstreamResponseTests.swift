@@ -71,7 +71,7 @@ struct EmailUpstreamResponseTests {
     }
 
     @Test
-    func malformedSuccessCannotCreateSession() async throws {
+    func malformedSuccessCannotCreateSession() async {
         let client = makeClient { request in
             response(for: request, statusCode: 200, data: Data(#"{"token":"token"}"#.utf8))
         }

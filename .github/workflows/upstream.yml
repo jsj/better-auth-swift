@@ -1,0 +1,29 @@
+name: Latest Better Auth compatibility
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 9 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - name: Install the latest stable handler independently of the example lockfiles
+        run: |
+          fixture="$(mktemp -d)"
+          cp examples/cf-workers-swiftui/worker/scripts/upstream-contract-server.ts "$fixture/"
+          cd "$fixture"
+          echo '{"private":true}' > package.json
+          bun add --ignore-scripts better-auth@latest
+          echo "BETTER_AUTH_UPSTREAM_SERVER=$fixture/upstream-contract-server.ts" >> "$GITHUB_ENV"
+      - name: Exercise Swift sign-in, email OTP, session and password reset flows
+        run: Scripts/run_upstream_contracts.sh

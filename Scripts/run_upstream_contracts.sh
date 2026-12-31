@@ -9,7 +9,8 @@ with socket.socket() as listener:
     listener.bind(("127.0.0.1", int(sys.argv[1])))
 PYPORT
 LOG="$(mktemp "${TMPDIR:-/tmp}/better-auth-upstream.XXXXXX")"
-BETTER_AUTH_UPSTREAM_PORT="$PORT" bun "$ROOT/examples/cf-workers-swiftui/worker/scripts/upstream-contract-server.ts" >"$LOG" 2>&1 &
+SERVER="${BETTER_AUTH_UPSTREAM_SERVER:-$ROOT/examples/cf-workers-swiftui/worker/scripts/upstream-contract-server.ts}"
+BETTER_AUTH_UPSTREAM_PORT="$PORT" bun "$SERVER" >"$LOG" 2>&1 &
 SERVER_PID=$!
 cleanup() {
   kill "$SERVER_PID" 2>/dev/null || true

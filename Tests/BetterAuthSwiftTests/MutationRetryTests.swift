@@ -35,7 +35,7 @@ struct MutationRetryTests {
     }
 
     @Test(arguments: ["emailOTP", "twoFactor", "verifyEmail"])
-    func consumedCodeIsNotResubmittedAfterResponseLoss(operation: String) async throws {
+    func consumedCodeIsNotResubmittedAfterResponseLoss(operation: String) async {
         let transport = RetryProbeTransport(losesResponse: true)
         let client = makeClient(transport)
         await #expect(throws: URLError.self) {
