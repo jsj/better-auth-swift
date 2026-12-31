@@ -2,7 +2,7 @@
 
 ## Release notes
 
-- [v0.1.2 draft](./release-notes-v0.1.2.md)
+- [v0.1.2](./release-notes-v0.1.2.md)
 - [v0.1.1 preparation](./release-notes-v0.1.1.md)
 
 ## Versioning

@@ -1,7 +1,10 @@
-# v0.1.2 (draft)
+# v0.1.2
 
 Both Cloudflare Workers examples now pin Better Auth, the passkey plugin, and the auth CLI to 1.7.32.
 The v0.1.1 tag shipped the examples with 1.7.7. The intermediate 1.7.14 update was on main only.
+
+The examples also update Hono, Vitest, Vite and Wrangler. Use Node.js 22.19 or newer for the example tooling.
+The development tools pin patched WebSocket and emulator server dependencies.
 
 ## Upgrading
 

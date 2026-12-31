@@ -13,5 +13,8 @@
     "dev:tunnel": "bun ./scripts/dev-stack.mjs --cloudflared",
     "dev:status": "bun ./scripts/dev-stack.mjs --status",
     "e2e:oauth": "bun ./scripts/oauth-e2e.mjs"
+  },
+  "overrides": {
+    "@hono/node-server": "2.1.6"
   }
 }

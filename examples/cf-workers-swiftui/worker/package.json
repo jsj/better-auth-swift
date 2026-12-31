@@ -22,22 +22,23 @@
     "better-auth": "1.7.32",
     "better-auth-cloudflare": "^0.4.0",
     "drizzle-orm": "^0.45.4",
-    "hono": "^4.13.13",
+    "hono": "^4.13.28",
     "jose": "^6.2.12",
     "kysely": "0.29.2"
   },
   "devDependencies": {
-    "auth": "1.7.32",
     "@cloudflare/workers-types": "^5.20261012.1",
     "@types/node": "^25.9.9",
+    "auth": "1.7.32",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.11",
-    "wrangler": "^4.149.0"
+    "vitest": "^4.1.12",
+    "wrangler": "^4.177.0"
   },
   "overrides": {
     "@mrleebo/prisma-ast": "0.16.0",
     "better-auth": "1.7.32",
     "drizzle-orm": "0.45.4",
-    "kysely": "0.29.2"
+    "kysely": "0.29.2",
+    "ws": "8.23.4"
   }
 }
